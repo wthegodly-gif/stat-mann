@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STAT MAN | Tactical HUD</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+        :root {
+            --bg: #020617; --panel: #0f172a; --accent: #38bdf8;
+            --human: #f472b6; --work: #fbbf24; --phys: #10b981;
+            --big-win: #8b5cf6; --mini-win: #2dd4bf; --border: #1e293b;
+            --danger: #ef4444;
+        }
+
+        body { 
+            background: var(--bg); color: #f1f5f9; 
+            font-family: 'JetBrains Mono', monospace; 
+            margin: 0; padding-bottom: 100px; overflow-x: hidden;
+        }
+
+        /* Scanline Effect */
+        body::before {
+            content: " "; display: block; position: fixed; top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            z-index: 999; background-size: 100% 2px, 3px 100%; pointer-events: none;
+        }
+
+        /* Navigation Logic */
+        .page { display: none; padding: 20px; max-width: 550px; margin: 0 auto; animation: glitch 0.2s ease-out; }
+        .page.active { display: block; }
+        @keyframes glitch {
+            0% { opacity: 0; transform: skew(5deg); }
+            100% { opacity: 1; transform: skew(0deg); }
+        }
+
+        /* UI Containers */
+        .card { 
+            background: var(--panel); border: 1px solid var(--border); border-radius: 4px; 
+            padding: 18px; margin-bottom: 15px; position: relative;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+        }
+        .card::before {
+            content: ""; position: absolute; top: -1px; left: -1px; width: 10px; height: 10px;
+            border-top: 2px solid var(--accent); border-left: 2px solid var(--accent);
+        }
+
+        .label { font-size: 0.6rem; text-transform: uppercase; letter-spacing: 3px; color: var(--accent); margin-bottom: 12px; display: block; }
+        
+        /* Bars */
+        .bar-outer { background: #020617; height: 6px; border-radius: 0; width: 100%; margin: 12px 0; border: 1px solid #1e293b; }
+        .bar-inner { height: 100%; transition: width 2s cubic-bezier(0.4, 0, 0.2, 1); position: relative; }
+        .bar-inner::after { content: ""; position: absolute; top: 0; right: 0; height: 100%; width: 4px; background: white; box-shadow: 0 0 10px white; }
+
+        /* Navigation Dock */
+        .nav-dock { 
+            position: fixed; bottom: 0; width: 100%; background: #0f172a; 
+            border-top: 1px solid var(--border); display: flex; justify-content: space-around; 
+            padding: 18px 0; z-index: 1000;
+        }
+        .nav-btn { 
+            background: none; border: none; color: #475569; font-size: 0.6rem; 
+            text-transform: uppercase; font-weight: bold; cursor: pointer; letter-spacing: 1.5px;
+        }
+        .nav-btn.active { color: var(--accent); text-shadow: 0 0 10px var(--accent); }
+
+        .stat-row { display: flex; justify-content: space-between; font-size: 0.8rem; margin: 5px 0; }
+        .mini-tag { font-size: 0.65rem; background: #1e293b; padding: 3px 6px; border-radius: 3px; margin-right: 5px; }
+    </style>
+</head>
+<body>
+
+    <!-- HOME PAGE -->
+    <div id="home" class="page active">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="letter-spacing: 10px; margin: 0; font-size: 1.4rem;">STAT MAN</h1>
+            <p style="font-size: 0.6rem; color: var(--accent);">MUMBAI SECTOR | CLASS XI PROTOCOL</p>
+        </div>
+
+        <div class="card">
+            <span class="label">Primary Resource: Human Side</span>
+            <div class="stat-row"><span>Boundary Retention</span><span>65%</span></div>
+            <div class="bar-outer"><div class="bar-inner" style="background: var(--human); width: 65%;"></div></div>
+            <div style="font-size: 0.65rem; color: #94a3b8;">SYSTEM: Stable. Boundaries applied to parental sync.</div>
+        </div>
+
+        <div class="card">
+            <span class="label">Active Buffs</span>
+            <div class="stat-row"><span class="mini-tag">MATH</span><span>a = 2 Geometry Cleared</span></div>
+            <div class="stat-row"><span class="mini-tag">PHYS</span><span>Indigo Modules Synchronized</span></div>
+            <div class="stat-row"><span class="mini-tag">SWIM</span><span>Stamina: 896m / 1000m</span></div>
+        </div>
+    </div>
+
+    <!-- WORK PAGE -->
+    <div id="work" class="page">
+        <span class="label" style="text-align: center;">Mental Training Sector</span>
+        <div class="card">
+            <span class="label">Focus Sprint</span>
+            <div class="bar-outer"><div class="bar-inner" style="background: var(--work); width: 45%;"></div></div>
+            <p style="font-size: 0.7rem;">Target: Hometown Study Prep (4-5 hrs/day).</p>
+        </div>
+
+        <div class="card">
+            <span class="label">Subject Analysis</span>
+            <div class="stat-row"><span>Physics (Indigo)</span><span style="color: var(--phys);">COMPATIBLE</span></div>
+            <div class="bar-outer"><div class="bar-inner" style="background: var(--phys); width: 75%;"></div></div>
+            
+            <div class="stat-row" style="margin-top: 15px;"><span>Chemistry</span><span style="color: var(--danger);">HIGH FRICTION</span></div>
+            <div class="bar-outer"><div class="bar-inner" style="background: var(--danger); width: 30%;"></div></div>
+        </div>
+
+        <div class="card">
+            <span class="label">Inventory: Watchmaking</span>
+            <div style="font-size: 0.75rem;">
+                <p>⚙️ NH35 Movement: Researched</p>
+                <p>⌚ Custom Build: Planning Phase</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- WORKOUT PAGE -->
+    <div id="workout" class="page">
+        <span class="label" style="text-align: center;">Physical Form Sector</span>
+        <div class="card">
+            <span class="label">Pool Endurance</span>
+            <div class="stat-row"><span>Current Lap Count</span><span>56 Laps</span></div>
+            <div class="stat-row"><span>Total Distance</span><span>896m / 1000m</span></div>
+            <div class="bar-outer"><div class="bar-inner" style="background: var(--phys); width: 89.6%;"></div></div>
+            <p style="font-size: 0.65rem; color: #94a3b8;">Goal: Reach the Psychological Kilometer.</p>
+        </div>
+
+        <div class="card">
+            <span class="label">Nutrition Sync</span>
+            <div class="stat-row"><span>Diet Type</span><span>High-Protein Veg</span></div>
+            <div class="stat-row"><span>Status</span><span>Active</span></div>
+        </div>
+    </div>
+
+    <!-- VAULT PAGE -->
+    <div id="vault" class="page">
+        <span class="label" style="text-align: center;">The Win Vault</span>
+        <div class="card" style="border-left-color: var(--big-win);">
+            <span class="label" style="color: var(--big-win);">Big Wins (Life Shifts)</span>
+            <div style="font-size: 0.8rem;">
+                <p>🏆 Boundary Setting: Class XI Methods</p>
+                <p>🏆 Burnout Recovery: 896m Swim</p>
+                <p>🏆 Hometown Mission Lock (May 15)</p>
+            </div>
+        </div>
+
+        <div class="card" style="border-left-color: var(--mini-win);">
+            <span class="label" style="color: var(--mini-win);">Mini Wins (Daily Tasks)</span>
+            <div style="font-size: 0.75rem;">
+                <p>✅ Geometry: a = 2 solution found</p>
+                <p>✅ 30m Evening Quality Control active</p>
+                <p>✅ Coding: Stat Man HUD v5.0 Deployed</p>
+            </div>
+        </div>
+    </div>
+
+    <nav class="nav-dock">
+        <button class="nav-btn active" onclick="showPage('home', this)">Home</button>
+        <button class="nav-btn" onclick="showPage('work', this)">Work</button>
+        <button class="nav-btn" onclick="showPage('workout', this)">Health</button>
+        <button class="nav-btn" onclick="showPage('vault', this)">Vault</button>
+    </nav>
+
+    <script>
+        function showPage(pageId, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            window.scrollTo(0,0);
+        }
+    </script>
+</body>
+</html>
